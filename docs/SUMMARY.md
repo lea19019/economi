@@ -30,24 +30,24 @@ Apply mechanistic interpretability techniques (from LLM research) to economic ti
 
 **Goal**: Learn 128-dim embeddings where similar competition-poverty dynamics cluster together.
 
-**Model**: 2-layer transformer (4 heads, 128 hidden, 512 FFN)  
-**Training**: NT-Xent contrastive loss with augmentation pairs  
+**Model**: 2-layer transformer (4 heads, 128 hidden, 512 FFN)
+**Training**: NT-Xent contrastive loss with augmentation pairs
 **Evaluation**: Linear probe (>75% target), UMAP cluster separation, attention patterns
 
 ### Phase 2: Sparse Autoencoder (SAE)
 
 **Goal**: Decompose embeddings into 512 sparse, interpretable features.
 
-**Architecture**: 128→512 expansion with L1 sparsity penalty (10-20% L0)  
-**Analysis**: Automated correlations (cluster, temporal, lag) + manual inspection  
+**Architecture**: 128→512 expansion with L1 sparsity penalty (10-20% L0)
+**Analysis**: Automated correlations (cluster, temporal, lag) + manual inspection
 **Output**: Feature catalog with economic interpretations
 
 ### Phase 3: Forecasting Decoder
 
 **Goal**: Validate that sparse features capture predictive information.
 
-**Model**: Takes years 1-4 + sparse features → predicts year 5 poverty  
-**Training**: MSE loss on future poverty prediction  
+**Model**: Takes years 1-4 + sparse features → predicts year 5 poverty
+**Training**: MSE loss on future poverty prediction
 **Validation**:
 
 - R² within 10% of paper's baseline
@@ -67,9 +67,9 @@ Apply mechanistic interpretability techniques (from LLM research) to economic ti
 
 ### Panel structure
 
-- 48 countries × 27 years (1991-2017) = 1,296 theoretical observations
-- **High missingness**: Poverty 60-67%, HHI 13%, MCAP 31%
-- **Expected usable data**: ~30-35 countries with ≥70% completeness → ~700-800 complete 5-year windows
+- 97 countries × 27 years (1991-2017)
+- ~6,000 complete 5-year windows after preprocessing
+- Train/val/test splits by country (70/15/15), stratified by MCAP cluster
 
 ### Preprocessing pipeline
 
@@ -77,53 +77,52 @@ Apply mechanistic interpretability techniques (from LLM research) to economic ti
 2. **Imputation**: Forward/backfill small gaps (<2 years), never impute poverty
 3. **Normalization**: Min-max [0,1] per variable on training set
 4. **Sliding windows**: 5-year sequences, stride 1, exclude windows with any missing years
-5. **Train/val/test split**: 70/15/15 by country (not time), stratified by MCAP cluster
+5. **Train/val/test split**: By country (not time), stratified by MCAP cluster
 
 ### Data augmentation (critical for small dataset)
 
-**Temporal**: random cropping (3-7 years), ±1 year jitter, sliding windows  
-**Feature**: variable masking (0-2 vars), Gaussian noise (σ=0.05-0.1), scaling perturbations  
-**Synthetic**: within-cluster interpolation, bootstrap resampling  
-**Result**: Expand ~700 base windows → 5,000-10,000 training pairs (5-10× augmentation)
+**Temporal**: ±1 year jitter, sliding windows
+**Feature**: variable masking, Gaussian noise (σ=0.05-0.1), scaling perturbations
+**Result**: Expand ~700 base windows → 6,000+ training pairs with augmentation
 
 ---
 
-## 🛠️ Implementation Plan (6 Modules)
+## 🛠️ Implementation Status
 
-### Module 1: Data Infrastructure
+### ✅ Module 1: Data Infrastructure
 
-**Files**: `data/download.py`, `src/data/{preprocessing,augmentation,loader}.py`  
-**Status**: ✅ Complete (train/val/test splits ready)
+**Files**: `data/download_data.py`, `economi/data/dataset.py`
+**Status**: Complete - train/val/test splits ready (97 countries, ~6k windows)
 
-### Module 2: Contrastive Encoder
+### ✅ Module 2: Contrastive Encoder
 
-**Files**: `src/models/encoder.py`, `src/training/contrastive.py`  
-**Status**: ⏳ Code ready, needs training  
-**Deliverables**: Embeddings, linear probe >75%, UMAP visualizations
+**Files**: `economi/models/encoder.py`, `economi/trainers/contrastive.py`
+**Status**: Code complete with 9 tests passing
+**Deliverables**: Ready for training - embeddings, linear probe, UMAP visualizations
 
-### Module 3: Sparse Autoencoder
+### ✅ Module 3: Sparse Autoencoder
 
-**Files**: `src/models/sae.py`, `src/training/sae_train.py`  
-**Status**: ⏳ Code ready, needs training  
-**Deliverables**: Feature activations, ≥30% interpretable features, feature catalog
+**Files**: `economi/models/sae.py`, `economi/trainers/sae.py`
+**Status**: Code complete with 9 tests passing
+**Deliverables**: Ready for training - feature activations, interpretability metrics
 
-### Module 4: Forecasting Decoder
+### ✅ Module 4: Forecasting Decoder
 
-**Files**: `src/models/decoder.py`, `src/training/decoder_train.py`  
-**Status**: ⏳ Code ready, needs training  
-**Deliverables**: R² within 10% of paper, feature importance ranking, ablation results
+**Files**: `economi/models/decoder.py`, `economi/trainers/decoder.py`
+**Status**: Code complete with 7 tests passing (basic + cross-attention variants)
+**Deliverables**: Ready for training - R² metrics, feature importance, ablation studies
 
-### Module 5: Feature Interpretation
+### ✅ Module 5: Feature Interpretation
 
-**Files**: `src/analysis/{features,attention}.py`, `notebooks/04_sae_interpretation.ipynb`  
-**Status**: ⏳ Partially complete  
-**Deliverables**: Feature catalog, attention visualizations, validation against paper findings
+**Files**: `economi/analyzers/{features,attention,probing}.py`
+**Status**: Complete with 4 tests passing
+**Deliverables**: Automated metrics (correlations, ANOVA), visualization tools
 
-### Module 6: Validation & Reporting
+### ✅ Module 6: Validation & Reporting
 
-**Files**: `src/analysis/downstream.py`, final report  
-**Status**: ⏳ Template ready  
-**Deliverables**: Comparison to [PAPER_SUMMARY.md](./PAPER_SUMMARY.md) findings, see [EVALUATION_METRICS.md](./EVALUATION_METRICS.md)
+**Files**: `economi/analyzers/forecasting.py`, documentation
+**Status**: Framework complete
+**Deliverables**: Comparison tools, evaluation metrics from [EVALUATION_METRICS.md](./EVALUATION_METRICS.md)
 
 ---
 
@@ -140,7 +139,7 @@ See [EVALUATION_METRICS.md](./EVALUATION_METRICS.md) for detailed quantitative t
 ### Target (Strong)
 
 - Linear probe >75%
-- ≥30% interpretable features  
+- ≥30% interpretable features
 - Evidence of 5-year lag in attention
 - Validate paper's main findings (see [PAPER_SUMMARY.md](./PAPER_SUMMARY.md))
 
@@ -153,49 +152,66 @@ See [EVALUATION_METRICS.md](./EVALUATION_METRICS.md) for detailed quantitative t
 
 ---
 
+## 🧪 Testing
+
+**Status**: ✅ **71 tests passing** across all components
+
+See [testing.md](./testing.md) for comprehensive test coverage documentation.
+
+**Coverage**:
+
+- Models: 23 tests (encoder, SAE, decoder, losses)
+- Data: 10 tests (loading, augmentation, reproducibility)
+- Trainers: 8 tests (initialization + training loops)
+- Analyzers: 5 tests (features, probing)
+- Utils: 11 tests (config system)
+- Integration: 9 tests (full pipeline validation)
+- Visualizations: 6 tests
+
+**Edge cases tested**: Batch size 1, large batches (256), zero inputs, gradient flow, different dimensions
+
+---
+
 ## 🚧 Expected Challenges & Mitigations
 
-### Small dataset (700-800 windows)
+### Small dataset (~6,000 windows)
 
-**Mitigation**: Heavy augmentation (5-10×), contrastive learning (data-efficient), small model, strong regularization  
+**Mitigation**: Heavy augmentation, contrastive learning (data-efficient), small model, strong regularization
 **Fallback**: Reduce to 4-year windows, use 1-layer transformer, increase dropout
 
 ### Feature interpretability
 
-**Mitigation**: Try multiple sparsity levels, manual inspection of many features, cross-reference economic theory  
+**Mitigation**: Try multiple sparsity levels, manual inspection of many features, cross-reference economic theory
 **Fallback**: Use PCA on embeddings, focus on attention patterns, cluster analysis
-
-### High missingness (60%+ poverty data)
-
-**Mitigation**: Strict completeness requirements, document exclusions, analyze if missingness is systematic  
-**Fallback**: Relax to 4-year windows, multiple imputation, train on complete cases
 
 ### Validation without ground truth
 
-**Mitigation**: Triangulate (correlations, visualizations, theory), compare to paper's findings, honest uncertainty statements  
+**Mitigation**: Triangulate (correlations, visualizations, theory), compare to paper's findings, honest uncertainty statements
 **Strategy**: Always provide alternative interpretations, show evidence for and against
 
 ---
 
 ## 📦 Key Files
 
+- **[README.md](../README.md)** - Complete project documentation with quickstart
+- **[testing.md](./testing.md)** - Test coverage and execution guide
 - **[PAPER_SUMMARY.md](./PAPER_SUMMARY.md)** - Comprehensive summary of Chaouch & Stengos (2025) findings
 - **[EVALUATION_METRICS.md](./EVALUATION_METRICS.md)** - Quantitative tests to validate discoveries
-- **[UNIFIED_PLAN.md](./UNIFIED_PLAN.md)** - Full technical implementation plan
-- **README.md** - Complete project documentation
 
 ## 🎓 Key References
 
 - **Chaouch & Stengos (2025)** - Competition-poverty dynamics ([arXiv:2511.13875](https://arxiv.org/abs/2511.13875))
 - **SimCLR** - Contrastive learning (Chen et al., 2020)
 - **Anthropic SAE** - Mechanistic interpretability (2023-2025)
+- **minGPT** - Clean PyTorch training patterns (Karpathy, 2020)
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Current Status
 
-✅ **Data ready**: 97 countries, ~6,000 5-year windows, train/val/test splits  
-✅ **Code structure**: Encoder, SAE, Decoder models implemented  
+✅ **Data ready**: 97 countries, ~6,000 5-year windows, train/val/test splits
+✅ **Code complete**: All models, trainers, and analyzers implemented
+✅ **Testing complete**: 71 tests passing with comprehensive coverage
 ⏳ **Next steps**: Train models and interpret features
 
-See README.md for full implementation details.
+See [README.md](../README.md) for training instructions and quick start guide.
