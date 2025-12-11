@@ -1,0 +1,19 @@
+{
+  "download_date": "2025-12-08 23:27:04",
+  "years": "1991-2017",
+  "n_countries": 266,
+  "n_observations": 7182,
+  "indicators": [
+    "poverty_190",
+    "poverty_320",
+    "poverty_550",
+    "gdp_current",
+    "gdp_percap",
+    "gdp_growth",
+    "trade_pct_gdp",
+    "exports_pct_gdp",
+    "inflation",
+    "market_cap_pct_gdp",
+    "population"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "total_windows": 1839,
+  "train_windows": 1269,
+  "val_windows": 255,
+  "test_windows": 315,
+  "countries": 92,
+  "years_range": "1991-2017",
+  "window_size": 5,
+  "features": [
+    "poverty_190",
+    "poverty_320",
+    "poverty_550",
+    "gdp_current",
+    "gdp_percap",
+    "gdp_growth",
+    "trade_pct_gdp",
+    "exports_pct_gdp",
+    "inflation",
+    "market_cap_pct_gdp",
+    "population",
+    "country_name"
+  ]
+}
