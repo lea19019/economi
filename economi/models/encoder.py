@@ -70,8 +70,8 @@ class Encoder(nn.Module):
             act = nn.ReLU(),
             fc2 = nn.Linear(config.d_model, config.proj_dim),
         ))
-        p = self.projection
-        self.proj_forward = lambda x: F.normalize(p.fc2(p.act(p.fc1(x))), dim=1)
+        proj_head = self.projection
+        self.proj_forward = lambda x: F.normalize(proj_head['fc2'](proj_head['act'](proj_head['fc1'](x))), dim=1)
         
         # apply special scaled init to the residual projections
         # following GPT-2 paper recommendation

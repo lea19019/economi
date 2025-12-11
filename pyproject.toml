@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "econ-mechanistic-interpretability"
 version = "0.1.0"
@@ -8,10 +12,34 @@ dependencies = [
     "matplotlib>=3.10.8",
     "numpy>=2.3.5",
     "pandas>=2.3.3",
+    "pytest>=8.0.0",
     "requests>=2.32.5",
     "scikit-learn>=1.8.0",
     "scipy>=1.16.3",
     "seaborn>=0.13.2",
     "torch>=2.9.1",
     "wbgapi>=1.0.12",
+]
+
+[tool.setuptools.packages.find]
+include = ["economi*"]
+exclude = ["data*", "tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "-ra",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "requires_data: marks tests that require data files",
+    "requires_checkpoint: marks tests that require saved checkpoints",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
 ]
