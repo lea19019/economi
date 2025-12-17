@@ -61,7 +61,7 @@ class ContrastiveTrainer:
         C.trainer.betas = (0.9, 0.95)
         C.trainer.weight_decay = 0.1
         C.trainer.grad_norm_clip = 1.0
-        C.trainer.max_iters = 5000
+        C.trainer.max_iters = 3000
         C.trainer.eval_interval = 500   # evaluate every N iterations
         C.trainer.log_interval = 10     # log every N iterations
         
@@ -100,6 +100,12 @@ class ContrastiveTrainer:
             num_workers=config.trainer.num_workers,
             pin_memory=True,
             drop_last=True,
+        )
+        self.val_loader = DataLoader(
+            val_dataset,
+            batch_size=config.trainer.batch_size,  # or however many you want
+            shuffle=False,  # no need to shuffle validation data
+            num_workers=0   # keep simple for validation
         )
         
         # training state

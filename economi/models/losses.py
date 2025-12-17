@@ -26,7 +26,7 @@ class NTXentLoss(nn.Module):
     @staticmethod
     def get_default_config():
         C = CN()
-        C.temperature = 0.07  # lower = harder negatives (typical: 0.05-0.1)
+        C.temperature = 0.15  # lower = harder negatives (typical: 0.05-0.1)
         return C
 
     def __init__(self, config):
@@ -53,7 +53,7 @@ class NTXentLoss(nn.Module):
         device = z1.device
         
         # concatenate z1 and z2 to form (2*batch, proj_dim)
-        z = torch.cat([z1, z2], dim=0)
+        z = torch.cat([z1, z2], dim=0) # cat function takes the tensors and given the specified dim it will merge them
         
         # compute pairwise cosine similarity (z is already normalized)
         # sim[i,j] = z[i] · z[j] / temperature
@@ -62,7 +62,7 @@ class NTXentLoss(nn.Module):
         
         # mask out self-similarities (diagonal)
         # we don't want to compare a sample with itself
-        mask = torch.eye(2 * batch_size, dtype=torch.bool, device=device)
+        mask = torch.eye(2 * batch_size, dtype=torch.bool, device=device) # This will create a 2*batch_size x 2*batch_size identity matrix
         sim_matrix = sim_matrix.masked_fill(mask, -1e9)
         
         # create labels for positive pairs
