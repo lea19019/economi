@@ -6,7 +6,7 @@ interpretable economic concepts. Computes correlations with clusters,
 temporal regimes, lags, and input variables.
 
 Usage:
-    from economi.analysis.features import FeatureAnalyzer
+    from economi.analyzers.features import FeatureAnalyzer
     
     analyzer = FeatureAnalyzer(encoder, sae, dataset, device)
     catalog = analyzer.build_feature_catalog()
@@ -85,27 +85,37 @@ class FeatureAnalyzer:
         all_poverty = []
         
         with torch.no_grad():
-            for window, _, meta in loader:
-                window = window.to(self.device)
+            for input_window, target, meta in loader:
+                input_window = input_window.to(self.device)
                 
-                # get embeddings
-                embedding, _ = self.encoder(window)
+                # get embeddings (encoder returns single tensor, not tuple)
+                embedding = self.encoder(input_window)
                 
                 # get sparse features
                 sparse = self.sae.encode(embedding)
                 
                 all_features.append(sparse.cpu().numpy())
-                all_clusters.extend(meta['cluster'].numpy())
-                all_years.extend(meta['year'].numpy())
+                all_clusters.extend(meta['cluster'])
+                all_years.extend(meta['start_year'])
                 all_countries.extend(meta['country'])
                 
                 # extract poverty at year 5 (target for prediction)
-                poverty_t5 = window[:, -1, 0].cpu().numpy()  # poverty_190 at last year
+                poverty_t5 = target[:, 0].cpu().numpy()  # poverty_190 at year 5
                 all_poverty.extend(poverty_t5)
         
         features = np.vstack(all_features)
+        
+        # Convert cluster strings to integers if needed
+        cluster_map = {'low_mcap': 0, 'medium_mcap': 1, 'high_mcap': 2}
+        clusters_converted = []
+        for c in all_clusters:
+            if isinstance(c, str):
+                clusters_converted.append(cluster_map[c])
+            else:
+                clusters_converted.append(int(c))
+        
         metadata = {
-            'cluster': np.array(all_clusters),
+            'cluster': np.array(clusters_converted),
             'year': np.array(all_years),
             'country': np.array(all_countries),
             'poverty_future': np.array(all_poverty),
@@ -218,14 +228,14 @@ class FeatureAnalyzer:
         importance = np.zeros((n_features, n_vars))
         
         # sample 100 random windows for efficiency
-        indices = np.random.choice(len(self.dataset), size=100, replace=False)
+        indices = np.random.choice(len(self.dataset), size=min(100, len(self.dataset)), replace=False)
         
         for idx in indices:
-            window, _, _ = self.dataset[idx]
-            window = window.unsqueeze(0).to(self.device).requires_grad_(True)
+            input_window, target, meta = self.dataset[idx]
+            input_window = input_window.unsqueeze(0).to(self.device).requires_grad_(True)
             
-            # forward pass
-            embedding, _ = self.encoder(window)
+            # forward pass (encoder returns single tensor, not tuple)
+            embedding = self.encoder(input_window)
             features = self.sae.encode(embedding)
             
             # for each feature, compute gradient w.r.t. inputs
@@ -234,11 +244,11 @@ class FeatureAnalyzer:
                     features[0, i].backward(retain_graph=True)
                     
                     # average gradient magnitude across timesteps
-                    grad = window.grad.abs().mean(dim=1).squeeze()  # (11,)
+                    grad = input_window.grad.abs().mean(dim=1).squeeze()  # (11,)
                     importance[i] += grad.cpu().numpy()
                     
                     # zero gradients for next feature
-                    window.grad.zero_()
+                    input_window.grad.zero_()
         
         # normalize by number of samples
         importance = importance / len(indices)
@@ -265,7 +275,7 @@ class FeatureAnalyzer:
         for idx in top_indices:
             samples.append({
                 'country': self.metadata['country'][idx],
-                'year': self.metadata['year'][idx],
+                'year': int(self.metadata['year'][idx]),
                 'cluster': int(self.metadata['cluster'][idx]),
                 'activation': float(activations[idx]),
             })
@@ -286,21 +296,7 @@ class FeatureAnalyzer:
         return sparsity.mean(), sparsity.std()
     
     def build_feature_catalog(self, var_names=None):
-        """
-        Build comprehensive feature catalog with all metrics.
-        
-        For each feature, compile:
-        - Automated metrics (cluster, temporal, lag correlations)
-        - Variable importance
-        - Top activating samples
-        - Interpretability score
-        
-        Args:
-            var_names: list of 11 variable names (optional)
-        
-        Returns:
-            catalog: dict mapping feature_idx -> feature info
-        """
+        """Build comprehensive feature catalog with all metrics."""
         if var_names is None:
             var_names = [
                 'poverty_190', 'poverty_320', 'poverty_550',
@@ -326,27 +322,50 @@ class FeatureAnalyzer:
         
         print("Building catalog...")
         n_features = self.features.shape[1]
+        
+        # Identify dead features (never active)
+        feature_max = self.features.max(axis=0)
+        dead_features = (feature_max < 1e-6)
+        n_dead = dead_features.sum()
+        
+        print(f"Found {n_dead} dead features ({100*n_dead/n_features:.1f}%)")
+        
         catalog = {
             'metadata': {
                 'n_features': n_features,
                 'n_samples': len(self.features),
                 'mean_sparsity': float(mean_sparsity),
                 'std_sparsity': float(std_sparsity),
+                'n_dead_features': int(n_dead),
             },
             'features': {}
         }
         
         for i in range(n_features):
-            # determine if feature is interpretable
-            # criteria: strong correlation on at least one dimension
-            max_cluster_corr = cluster_results['f_stat'][i]
-            max_temporal_corr = abs(temporal_results['t_stat'][i])
-            max_lag_corr = abs(lag_results['correlation'][i])
+            # Handle NaN values by replacing with 0
+            cluster_f = cluster_results['f_stat'][i]
+            cluster_p = cluster_results['p_value'][i]
+            temporal_t = temporal_results['t_stat'][i]
+            temporal_p = temporal_results['p_value'][i]
+            lag_corr = lag_results['correlation'][i]
+            lag_p = lag_results['p_value'][i]
             
+            # Replace NaN with 0 for F-stat/t-stat, 1.0 for p-values
+            if np.isnan(cluster_f):
+                cluster_f, cluster_p = 0.0, 1.0
+            if np.isnan(temporal_t):
+                temporal_t, temporal_p = 0.0, 1.0
+            if np.isnan(lag_corr):
+                lag_corr, lag_p = 0.0, 1.0
+            
+            # determine if feature is interpretable
+            # criteria: strong correlation on at least one dimension AND not dead
             is_interpretable = (
-                (max_cluster_corr > 10 and cluster_results['p_value'][i] < 0.05) or
-                (max_temporal_corr > 3 and temporal_results['p_value'][i] < 0.05) or
-                (max_lag_corr > 0.3 and lag_results['p_value'][i] < 0.05)
+                not dead_features[i] and (
+                    (cluster_f > 10 and cluster_p < 0.05) or
+                    (abs(temporal_t) > 3 and temporal_p < 0.05) or
+                    (abs(lag_corr) > 0.3 and lag_p < 0.05)
+                )
             )
             
             # get top input variable
@@ -355,27 +374,28 @@ class FeatureAnalyzer:
             
             catalog['features'][i] = {
                 'cluster': {
-                    'f_stat': float(cluster_results['f_stat'][i]),
-                    'p_value': float(cluster_results['p_value'][i]),
+                    'f_stat': float(cluster_f),
+                    'p_value': float(cluster_p),
                 },
                 'temporal': {
-                    't_stat': float(temporal_results['t_stat'][i]),
-                    'p_value': float(temporal_results['p_value'][i]),
+                    't_stat': float(temporal_t),
+                    'p_value': float(temporal_p),
                 },
                 'lag': {
-                    'correlation': float(lag_results['correlation'][i]),
-                    'p_value': float(lag_results['p_value'][i]),
+                    'correlation': float(lag_corr),
+                    'p_value': float(lag_p),
                 },
                 'top_variable': {
                     'name': var_names[top_var_idx],
                     'importance': float(top_var_importance),
                 },
+                'is_dead': bool(dead_features[i]),
                 'is_interpretable': bool(is_interpretable),
                 'top_activations': self.get_top_activating_samples(i, top_k=5),
             }
         
         return catalog
-    
+
     def get_interpretable_features(self, catalog):
         """
         Filter catalog to only interpretable features.
@@ -434,4 +454,3 @@ class FeatureAnalyzer:
             print(f"  Lag correlation: {info['lag']['correlation']:.3f} (p={info['lag']['p_value']:.4f})")
             print(f"  Top variable: {info['top_variable']['name']} ({info['top_variable']['importance']:.3f})")
             print(f"  Top sample: {info['top_activations'][0]['country']} {info['top_activations'][0]['year']}")
-

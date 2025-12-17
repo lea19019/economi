@@ -49,7 +49,7 @@ class EconomicWindowDataset(Dataset):
             'trade_pct_gdp', 'exports_pct_gdp', 'inflation', # trade/inflation
             'market_cap_pct_gdp', 'population'              # MCAP, population
         ]
-        
+
         # group data into complete windows
         self.windows = self._create_windows()
         
@@ -110,34 +110,24 @@ class EconomicWindowDataset(Dataset):
 
     def __getitem__(self, idx):
         """
-        Returns two augmented versions of the same window.
-        
-        For contrastive learning:
-        - Positive pair: two augmentations of same window (similar representations)
-        - Negative pair: different windows (dissimilar representations)
+        Returns input (years 1-4) and target (year 5) for forecasting.
         
         Returns:
-            window1: (window_size, n_features) tensor - first augmentation
-            window2: (window_size, n_features) tensor - second augmentation
+            input_window: (4, n_features) tensor - years 1-4
+            target: (n_features,) tensor - year 5
             metadata: dict with window_id, country, cluster, years
         """
         window = self.windows[idx]
         features = window['features'].copy()  # (5, 11) numpy array
         
-        # convert to tensor
-        features_tensor = torch.FloatTensor(features)
+        # Split into input (first 4 years) and target (last year)
+        input_window = torch.FloatTensor(features[:4])  # (4, 11)
+        target = torch.FloatTensor(features[4])          # (11,)
         
+        # Optional: still apply light augmentation to input for regularization
         if self.config.augment:
-            # create two different augmentations of the same window
-            # these will be treated as "similar" by contrastive loss
-            window1 = self._augment(features_tensor)
-            window2 = self._augment(features_tensor)
-        else:
-            # no augmentation (for validation/test)
-            window1 = features_tensor
-            window2 = features_tensor.clone()
+            input_window = self._augment(input_window)
         
-        # metadata for analysis and debugging
         metadata = {
             'window_id': window['window_id'],
             'country': window['country'],
@@ -146,7 +136,7 @@ class EconomicWindowDataset(Dataset):
             'end_year': window['end_year'],
         }
         
-        return window1, window2, metadata
+        return input_window, target, metadata
 
     def _augment(self, window):
         """

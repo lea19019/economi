@@ -1,0 +1,586 @@
+{
+  "n_interpretable": 248,
+  "n_cluster_features": 54,
+  "n_temporal_features": 56,
+  "n_lag_features": 140,
+  "n_mcap_features": 10,
+  "validation_score": "EXCELLENT",
+  "top_features": [
+    {
+      "feature_idx": 321,
+      "rank": 1,
+      "cluster_f_stat": 377.5676574707031,
+      "temporal_t_stat": -0.7095721057022621,
+      "lag_correlation": 0.29733097553253174,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 461,
+      "rank": 2,
+      "cluster_f_stat": 353.0358581542969,
+      "temporal_t_stat": -1.0510209457761546,
+      "lag_correlation": 0.2502704858779907,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 281,
+      "rank": 3,
+      "cluster_f_stat": 338.83349609375,
+      "temporal_t_stat": -0.3756937924035179,
+      "lag_correlation": 0.44971540570259094,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 387,
+      "rank": 4,
+      "cluster_f_stat": 288.9471435546875,
+      "temporal_t_stat": -0.4426308113494128,
+      "lag_correlation": 0.20397931337356567,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 66,
+      "rank": 5,
+      "cluster_f_stat": 280.1579895019531,
+      "temporal_t_stat": 0.11349459412753864,
+      "lag_correlation": 0.4576839506626129,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 5,
+      "rank": 6,
+      "cluster_f_stat": 245.30848693847656,
+      "temporal_t_stat": -0.7354162296909847,
+      "lag_correlation": 0.05325058475136757,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 38,
+      "rank": 7,
+      "cluster_f_stat": 226.55905151367188,
+      "temporal_t_stat": -0.8610021911168981,
+      "lag_correlation": 0.04795209318399429,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 414,
+      "rank": 8,
+      "cluster_f_stat": 223.4783477783203,
+      "temporal_t_stat": -0.9590808887657084,
+      "lag_correlation": 0.04683121293783188,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 508,
+      "rank": 9,
+      "cluster_f_stat": 217.11846923828125,
+      "temporal_t_stat": -0.28284130717124945,
+      "lag_correlation": 0.11544562131166458,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 339,
+      "rank": 10,
+      "cluster_f_stat": 199.55001831054688,
+      "temporal_t_stat": -1.425495110626357,
+      "lag_correlation": -0.0032567158341407776,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 109,
+      "rank": 11,
+      "cluster_f_stat": 199.4221954345703,
+      "temporal_t_stat": -0.8272316228780955,
+      "lag_correlation": 0.03978615999221802,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 144,
+      "rank": 12,
+      "cluster_f_stat": 194.51451110839844,
+      "temporal_t_stat": -0.08998051904445897,
+      "lag_correlation": 0.3594209551811218,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 469,
+      "rank": 13,
+      "cluster_f_stat": 193.6358184814453,
+      "temporal_t_stat": -0.5116769338161041,
+      "lag_correlation": 0.08436309546232224,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 300,
+      "rank": 14,
+      "cluster_f_stat": 166.3876190185547,
+      "temporal_t_stat": -0.09624155796421305,
+      "lag_correlation": 0.15213406085968018,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 118,
+      "rank": 15,
+      "cluster_f_stat": 165.88389587402344,
+      "temporal_t_stat": -0.961860612742715,
+      "lag_correlation": 0.01938142254948616,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 298,
+      "rank": 16,
+      "cluster_f_stat": 161.46780395507812,
+      "temporal_t_stat": -0.7802771516321226,
+      "lag_correlation": 0.03563634306192398,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 337,
+      "rank": 17,
+      "cluster_f_stat": 159.6539306640625,
+      "temporal_t_stat": -2.373645591218563,
+      "lag_correlation": 0.29425063729286194,
+      "top_variable": "gdp_current",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 211,
+      "rank": 18,
+      "cluster_f_stat": 156.09169006347656,
+      "temporal_t_stat": -0.6364780592169851,
+      "lag_correlation": 0.04622483253479004,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 492,
+      "rank": 19,
+      "cluster_f_stat": 153.60324096679688,
+      "temporal_t_stat": -1.4855245579604683,
+      "lag_correlation": 0.19655480980873108,
+      "top_variable": "gdp_current",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 129,
+      "rank": 20,
+      "cluster_f_stat": 140.40159606933594,
+      "temporal_t_stat": 1.4063277046927833,
+      "lag_correlation": -0.4874812364578247,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 276,
+      "rank": 21,
+      "cluster_f_stat": 126.00062561035156,
+      "temporal_t_stat": -1.0978184637956596,
+      "lag_correlation": -0.04060293361544609,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 477,
+      "rank": 22,
+      "cluster_f_stat": 125.56299591064453,
+      "temporal_t_stat": 0.9732149440976993,
+      "lag_correlation": -0.6249839663505554,
+      "top_variable": "gdp_current",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 121,
+      "rank": 23,
+      "cluster_f_stat": 124.31365966796875,
+      "temporal_t_stat": -0.23308238814170384,
+      "lag_correlation": 0.450570285320282,
+      "top_variable": "population",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 32,
+      "rank": 24,
+      "cluster_f_stat": 117.34064483642578,
+      "temporal_t_stat": 0.9709435177360313,
+      "lag_correlation": 0.5163133144378662,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 204,
+      "rank": 25,
+      "cluster_f_stat": 116.11773681640625,
+      "temporal_t_stat": 0.6453264750679077,
+      "lag_correlation": 0.7304929494857788,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 423,
+      "rank": 26,
+      "cluster_f_stat": 93.51250457763672,
+      "temporal_t_stat": 0.8128073194790514,
+      "lag_correlation": -0.48071199655532837,
+      "top_variable": "trade_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 77,
+      "rank": 27,
+      "cluster_f_stat": 90.49077606201172,
+      "temporal_t_stat": -1.7360684738030752,
+      "lag_correlation": -0.03963220492005348,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 206,
+      "rank": 28,
+      "cluster_f_stat": 89.70260620117188,
+      "temporal_t_stat": -0.3720495656338208,
+      "lag_correlation": 0.34736621379852295,
+      "top_variable": "gdp_current",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 124,
+      "rank": 29,
+      "cluster_f_stat": 89.47286224365234,
+      "temporal_t_stat": -2.49107412361525,
+      "lag_correlation": 0.20472250878810883,
+      "top_variable": "gdp_current",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 26,
+      "rank": 30,
+      "cluster_f_stat": 89.33344268798828,
+      "temporal_t_stat": 0.2433600160220426,
+      "lag_correlation": -0.05095439404249191,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 104,
+      "rank": 31,
+      "cluster_f_stat": 89.2429428100586,
+      "temporal_t_stat": -2.338861403099912,
+      "lag_correlation": -0.11199413985013962,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 362,
+      "rank": 32,
+      "cluster_f_stat": 85.24713897705078,
+      "temporal_t_stat": 1.2328871126585543,
+      "lag_correlation": 0.7939566373825073,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 310,
+      "rank": 33,
+      "cluster_f_stat": 79.27505493164062,
+      "temporal_t_stat": 0.40061919761042764,
+      "lag_correlation": 0.05717486888170242,
+      "top_variable": "gdp_current",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 68,
+      "rank": 34,
+      "cluster_f_stat": 77.72404479980469,
+      "temporal_t_stat": -0.87597293391997,
+      "lag_correlation": -0.1399785727262497,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 120,
+      "rank": 35,
+      "cluster_f_stat": 76.412109375,
+      "temporal_t_stat": 1.354736760516864,
+      "lag_correlation": -0.2404850721359253,
+      "top_variable": "gdp_percap",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 316,
+      "rank": 36,
+      "cluster_f_stat": 75.31459045410156,
+      "temporal_t_stat": -0.4430352685873663,
+      "lag_correlation": -0.3910919427871704,
+      "top_variable": "gdp_current",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 172,
+      "rank": 37,
+      "cluster_f_stat": 74.77996826171875,
+      "temporal_t_stat": -1.1082050374090402,
+      "lag_correlation": -0.025089967995882034,
+      "top_variable": "gdp_percap",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 187,
+      "rank": 38,
+      "cluster_f_stat": 73.32121276855469,
+      "temporal_t_stat": -1.117724649274298,
+      "lag_correlation": -0.22379076480865479,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 442,
+      "rank": 39,
+      "cluster_f_stat": 71.15252685546875,
+      "temporal_t_stat": -0.7221364863227802,
+      "lag_correlation": -0.18523386120796204,
+      "top_variable": "exports_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 198,
+      "rank": 40,
+      "cluster_f_stat": 67.48548126220703,
+      "temporal_t_stat": -2.2702849593501395,
+      "lag_correlation": -0.21190069615840912,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 422,
+      "rank": 41,
+      "cluster_f_stat": 66.63822174072266,
+      "temporal_t_stat": 0.1918884143184302,
+      "lag_correlation": 0.20720767974853516,
+      "top_variable": "gdp_percap",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 277,
+      "rank": 42,
+      "cluster_f_stat": 66.25776672363281,
+      "temporal_t_stat": -0.3357957965591524,
+      "lag_correlation": -0.6223774552345276,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 93,
+      "rank": 43,
+      "cluster_f_stat": 65.21224212646484,
+      "temporal_t_stat": -1.8825604934878,
+      "lag_correlation": 0.49871617555618286,
+      "top_variable": "population",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 97,
+      "rank": 44,
+      "cluster_f_stat": 64.82087707519531,
+      "temporal_t_stat": -0.7981442305374208,
+      "lag_correlation": -0.05753353238105774,
+      "top_variable": "gdp_percap",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 125,
+      "rank": 45,
+      "cluster_f_stat": 63.976558685302734,
+      "temporal_t_stat": -0.17798318818650494,
+      "lag_correlation": -0.39082300662994385,
+      "top_variable": "gdp_percap",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 486,
+      "rank": 46,
+      "cluster_f_stat": 63.07746505737305,
+      "temporal_t_stat": -0.06495569174455051,
+      "lag_correlation": 0.16036124527454376,
+      "top_variable": "population",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 11,
+      "rank": 47,
+      "cluster_f_stat": 62.72785568237305,
+      "temporal_t_stat": -1.0875249293656495,
+      "lag_correlation": 0.28359678387641907,
+      "top_variable": "gdp_percap",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 235,
+      "rank": 48,
+      "cluster_f_stat": 58.84363555908203,
+      "temporal_t_stat": 0.07515103009591914,
+      "lag_correlation": 0.7364357113838196,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 41,
+      "rank": 49,
+      "cluster_f_stat": 57.607208251953125,
+      "temporal_t_stat": 1.2985271665245153,
+      "lag_correlation": 0.06419410556554794,
+      "top_variable": "gdp_current",
+      "is_dead": false
+    },
+    {
+      "feature_idx": 452,
+      "rank": 50,
+      "cluster_f_stat": 55.70660400390625,
+      "temporal_t_stat": -2.311238708060173,
+      "lag_correlation": -0.2246955931186676,
+      "top_variable": "market_cap_pct_gdp",
+      "is_dead": false
+    }
+  ],
+  "cluster_examples": [
+    {
+      "feature_idx": 321,
+      "f_stat": 377.5676574707031
+    },
+    {
+      "feature_idx": 461,
+      "f_stat": 353.0358581542969
+    },
+    {
+      "feature_idx": 281,
+      "f_stat": 338.83349609375
+    },
+    {
+      "feature_idx": 387,
+      "f_stat": 288.9471435546875
+    },
+    {
+      "feature_idx": 66,
+      "f_stat": 280.1579895019531
+    },
+    {
+      "feature_idx": 5,
+      "f_stat": 245.30848693847656
+    },
+    {
+      "feature_idx": 38,
+      "f_stat": 226.55905151367188
+    },
+    {
+      "feature_idx": 414,
+      "f_stat": 223.4783477783203
+    },
+    {
+      "feature_idx": 508,
+      "f_stat": 217.11846923828125
+    },
+    {
+      "feature_idx": 339,
+      "f_stat": 199.55001831054688
+    }
+  ],
+  "temporal_examples": [
+    {
+      "feature_idx": 346,
+      "t_stat": -4.761679096356097
+    },
+    {
+      "feature_idx": 474,
+      "t_stat": -4.748084508112129
+    },
+    {
+      "feature_idx": 478,
+      "t_stat": -4.568200776252187
+    },
+    {
+      "feature_idx": 67,
+      "t_stat": -3.4725405327110748
+    },
+    {
+      "feature_idx": 142,
+      "t_stat": -3.299201938443254
+    },
+    {
+      "feature_idx": 511,
+      "t_stat": -3.280972783972198
+    },
+    {
+      "feature_idx": 500,
+      "t_stat": -3.084580762339291
+    },
+    {
+      "feature_idx": 438,
+      "t_stat": -3.0265737542445925
+    },
+    {
+      "feature_idx": 340,
+      "t_stat": -3.0213093843759817
+    },
+    {
+      "feature_idx": 358,
+      "t_stat": 2.948222731930191
+    }
+  ],
+  "lag_examples": [
+    {
+      "feature_idx": 189,
+      "correlation": 0.9655967354774475
+    },
+    {
+      "feature_idx": 367,
+      "correlation": 0.963947594165802
+    },
+    {
+      "feature_idx": 401,
+      "correlation": 0.9581464529037476
+    },
+    {
+      "feature_idx": 501,
+      "correlation": 0.9466185569763184
+    },
+    {
+      "feature_idx": 267,
+      "correlation": 0.9462099075317383
+    },
+    {
+      "feature_idx": 190,
+      "correlation": 0.9428091049194336
+    },
+    {
+      "feature_idx": 95,
+      "correlation": 0.939981997013092
+    },
+    {
+      "feature_idx": 71,
+      "correlation": 0.934983491897583
+    },
+    {
+      "feature_idx": 231,
+      "correlation": 0.9337112307548523
+    },
+    {
+      "feature_idx": 8,
+      "correlation": 0.9334493279457092
+    }
+  ]
+}

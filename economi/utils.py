@@ -11,6 +11,7 @@ from ast import literal_eval
 
 import numpy as np
 import torch
+from torch.utils.data import DataLoader
 
 # -----------------------------------------------------------------------------
 
@@ -154,3 +155,48 @@ class CfgNode:
             
             # set the attribute
             setattr(obj, leaf_key, val)
+
+# -----------------------------------------------------------------------------
+
+@torch.no_grad()
+def extract_embeddings(encoder, dataset, batch_size=64, device='cpu'):
+    """
+    Extract embeddings from trained encoder.
+    
+    Args:
+        encoder: trained Encoder model
+        dataset: EconomicWindowDataset (returns input_window, target, metadata)
+        batch_size: batch size for extraction
+        device: device to run on
+    
+    Returns:
+        embeddings: (n_samples, d_model) numpy array
+        metadata: list of metadata dicts
+    """
+    encoder.eval()
+    encoder = encoder.to(device)
+    
+    loader = DataLoader(
+        dataset,
+        batch_size=batch_size,
+        shuffle=False,
+        num_workers=0
+    )
+    
+    all_embeddings = []
+    all_metadata = []
+    
+    for input_window, target, metadata in loader:
+        input_window = input_window.to(device)
+        
+        # Get embeddings from encoder
+        embeddings = encoder(input_window)  # (batch, 128)
+        
+        all_embeddings.append(embeddings.cpu().numpy())
+        all_metadata.extend(metadata)
+    
+    embeddings = np.concatenate(all_embeddings, axis=0)
+    
+    print(f"Extracted {len(embeddings)} embeddings of dimension {embeddings.shape[1]}")
+    
+    return embeddings, all_metadata
