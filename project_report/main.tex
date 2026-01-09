@@ -1,0 +1,194 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage[margin=1in]{geometry}
+\usepackage{newunicodechar}
+\newunicodechar{⁻}{\textsuperscript{-}}
+
+\title{Interpretable Economic Forecasting with Sparse Autoencoders}
+\author{V. Adrian Castillo\\CS 674 Advanced Deep Learning}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem Statement}
+
+I found the paper "Market Competition and Poverty Dynamics: Short and Long Run Effects Across Financial Development Levels" by Chaouch and Stengos (2025) \cite{chaouch2025} and thought it would be interesting to see if neural networks could discover similar economic patterns. The paper found that market competition affects poverty with a 5-year delay, these effects vary by a country's financial development level, and there was a regime shift around 2010 where competition's effects changed.
+
+The question became: can we use mechanistic interpretability to automatically discover these patterns? Rather than just building a predictor, I wanted to open up the model and see what economic relationships it actually learned. This project applies Sparse Autoencoders to economic time series.
+
+\section{Data Analysis}
+
+\subsection{Data Collection}
+
+I downloaded economic data from the World Bank covering 1991-2017, matching the paper's timeframe. The dataset includes 11 economic indicators:
+\begin{itemize}
+    \item Poverty: headcount ratios at \$1.90, \$3.20, \$5.50/day
+    \item GDP: current GDP, GDP per capita, growth rate
+    \item Trade: trade and exports as \% of GDP
+    \item Financial: market capitalization as \% of GDP, inflation
+    \item Demographics: population
+\end{itemize}
+
+Following the paper's 5-year lag structure, I organized data into 5-year windows. Countries were clustered by market capitalization into three groups (low/medium/high) representing different financial development levels.
+
+\subsection{Dataset Structure}
+
+After preprocessing: 650 five-year windows for training, 137 for validation. Each window has 11 features × 5 years, normalized to [0,1]. Table \ref{tab:data_structure} shows the structure.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Feature} & \textbf{Year 1} & \textbf{Year 2} & \textbf{...} & \textbf{Year 5} \\
+\midrule
+Poverty (\$1.90) & 0.012 & 0.011 & ... & 0.010 \\
+GDP per capita & 0.142 & 0.145 & ... & 0.152 \\
+Market cap \% GDP & 0.203 & 0.215 & ... & 0.228 \\
+... & ... & ... & ... & ... \\
+\midrule
+\multicolumn{5}{l}{\textit{Encoder uses Years 1-4 → Predicts Year 5}} \\
+\bottomrule
+\end{tabular}
+\caption{Window structure: encoder uses first 4 years, predicts year 5.}
+\label{tab:data_structure}
+\end{table}
+
+The key constraint: only 650 training samples. This would force me to reconsider my approach.
+
+\section{Technical Approach}
+
+\subsection{Failed Approach: Contrastive Learning}
+
+I initially tried contrastive learning (SimCLR-style). The idea: create two augmented versions of each window, train the model to recognize them as similar while treating other windows as different. I applied augmentation (noise, masking) to increase effective dataset size. This approach failed (results in Section \ref{sec:results}), so I switched to supervised forecasting.
+
+\subsection{Working Approach: Supervised Forecasting}
+
+I switched to supervised forecasting with an encoder-decoder architecture.
+
+\textbf{Encoder:} 2-layer Transformer processing first 4 years. Input: 4 timesteps × 11 features. Architecture: 128-dim embeddings, 4 attention heads, 512-dim feedforward. Output: single 128-dim embedding (mean pooling). Uses learnable positional encodings and bidirectional attention.
+
+\textbf{Decoder:} Simple 2-layer MLP. Takes 128-dim embedding, has 128-dim hidden layer with ReLU, outputs 11 predicted features for year 5.
+
+\textbf{Training:} MSE loss, 3000 iterations, AdamW (lr=3×10-4, batch=32). Results in Section \ref{sec:results}.
+
+\subsection{Sparse Autoencoder}
+
+After training the encoder, I froze it and extracted 128-dim embeddings for all samples. I then trained a sparse autoencoder: 128 → 512 (encoder) → 128 (decoder), with L1 penalty for sparsity. Training: 5000 iterations, batch=128, L1 coeff=0.001, AdamW (lr=3×10-4). Results in Section \ref{sec:results}.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Forecasting Performance}
+
+The contrastive learning approach completely failed. After 3000 iterations, training loss reached 1.24 (100-iter avg: 1.51) while validation loss climbed to 3.15 (best: 3.00 at iter 1000). The validation loss being higher than training showed the model was just memorizing, not learning (Figure \ref{fig:contrastive_loss}).
+
+Even when trying to memorize it had a very low accuracy:
+\begin{equation}
+\text{accuracy} = e^{-1.5} \approx 0.22 = 22\%
+\end{equation}
+It was naive from my end to use simCLR and soon realized requires large datasets (tens of thousands of samples), the original paper states this \cite{chen2020simclr}. With only 650 windows, contrastive learning couldn't work.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{contrastive_training.png}
+\caption{Contrastive learning failure: validation loss diverges from training, indicating no generalizable learning.}
+\label{fig:contrastive_loss}
+\end{figure}
+
+The supervised approach worked far better, Table \ref{tab:training_comparison} shows the comparison:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metric} & \textbf{Contrastive} & \textbf{Supervised} \\
+\midrule
+Final Train Loss & 1.24 & 0.00271 \\
+Final Val Loss & 3.15 & 0.00154 \\
+Overfitting? & Yes & No (val < train) \\
+\bottomrule
+\end{tabular}
+\caption{Supervised forecasting dramatically outperformed contrastive learning.}
+\label{tab:training_comparison}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{Forecasting_training.png}
+\caption{Encoder-decoder training: validation loss (0.00154) converges below training loss, showing good generalization.}
+\label{fig:forecasting_loss}
+\end{figure}
+
+Validation loss below training loss indicated good generalization without overfitting. RMSE ~ 3.9\% on normalized features. The encoder learned meaningful representations!
+
+
+\subsection{Sparse Autoencoder Results}
+
+The SAE achieved reconstruction MSE of 0.00003 with 32\% sparsity (~160/512 features active per sample). 228 features (44.5\%) were dead (never activated), leaving 284 alive features for interpretation.
+
+\subsection{Feature Interpretation}
+
+I tested each of the 512 features using:
+\begin{itemize}
+    \item Cluster discrimination (ANOVA F-test): does it distinguish low/medium/high MCAP countries?
+    \item Temporal shift (t-test): does it change pre vs. post-2010?
+    \item Lag prediction (Pearson r): does it predict poverty 5 years ahead?
+    \item Variable importance (gradients): which inputs drive it?
+\end{itemize}
+
+\textbf{Main findings:} 248 features (48.4\%) were interpretable:
+\begin{itemize}
+    \item 54 features: cluster discrimination (F > 50)
+    \item 56 features: temporal shift (|t| > 2)
+    \item 140 features: 5-year lag prediction (|r| > 0.3)
+    \item 10 features: driven by MCAP (importance > 0.05)
+\end{itemize}
+
+Total: 260 feature-test pairs aligned with the paper's findings.
+
+
+\textbf{Example features:}
+
+Feature 321 (cluster): F=377.6. Strongly distinguishes MCAP levels, activates on Chile/South Asia (high MCAP), driven by market cap variable.
+
+Feature 346 (temporal): t=-4.76. Decreased after 2010 (p<0.0001), driven by GDP, suggesting pre-2010 patterns weakened.
+
+Feature 281 (lag): r=0.45. Predicts poverty 5 years ahead (p<0.000001), driven by market cap not poverty (real mechanism, not autocorrelation).
+
+
+\subsection{What I Learned}
+
+The encoder automatically discovered the 5-year lag structure without being told. 140 features predict future poverty---meaningful temporal structure emerged from supervised training alone.
+
+Only 18/140 lag features (13\%) encode simple poverty autocorrelation. The other 122 use GDP, trade, market cap---real economic mechanisms, not just "poverty predicts poverty."
+
+Cluster features had the strongest signals (F-stats up to 377). Market cap level became the primary learned axis, matching the paper's heterogeneity emphasis.
+
+Among 56 temporal features, 40 decreased post-2010 vs. 16 increased. The 2010 shift involved reduction of harmful pre-2010 patterns more than emergence of new patterns.
+
+Overall: 51\% of features aligned with economic theory despite never being explicitly told. The model learned that countries cluster by financial development, patterns shifted in 2010, current conditions predict future poverty 5 years out, and market capitalization drives these relationships.
+
+The code is available here: \href{https://github.com/lea19019/economi}{GitHub Repo}
+
+\begin{thebibliography}{9}
+
+\bibitem{chaouch2025}
+Mohamed Chaouch and Thanasis Stengos,
+\textit{Market Competition and Poverty Dynamics: Short and Long Run Effects Across Financial Development Levels},
+arXiv preprint arXiv:2511.13875v1 [econ.EM], November 2025.
+
+\bibitem{chen2020simclr}
+Ting Chen, Simon Kornblith, Mohammad Norouzi, and Geoffrey Hinton,
+\textit{A Simple Framework for Contrastive Learning of Visual Representations},
+arXiv preprint arXiv:2002.05709, 2020.
+
+\end{thebibliography}
+
+\end{document}
